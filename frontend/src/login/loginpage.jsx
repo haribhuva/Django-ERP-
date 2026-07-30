@@ -9,8 +9,27 @@ function LoginPage() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        try {
+            // Using relative URL '/login/' which Vite proxies to http://127.0.0.1:8000/login/
+            const response = await fetch('/login/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password }),
+            });
+            const data = await response.json();
+            if (response.ok) {
+                alert(data.message || 'Login successful!');
+            } else {
+                alert(data.message || 'Login failed!');
+            }
+        } catch (error) {
+            console.error('Error logging in:', error);
+            alert('Could not connect to backend server. Make sure Django server is running on http://127.0.0.1:8000/');
+        }
     };
 
     const toggleTheme = () => {
