@@ -1,10 +1,16 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './login/loginpage';
+import HomePage from './homepage/homepage';
 
 function App() {
     return (
-        <div>
-            <LoginPage />
-        </div>
+        <Router>
+            <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/homepage" element={<HomePage />} />
+                <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+        </Router>
     );
 }
 

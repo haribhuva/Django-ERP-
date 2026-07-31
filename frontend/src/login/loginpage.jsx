@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './assets/loginpage.css';
 import logoDark from "../../assets/img/logo.webp";
 import logoLight from "../../assets/img/Transparent-Qwind-Logo-copy.webp";
 
 function LoginPage() {
+    const navigate = useNavigate();
     const [isLightMode, setIsLightMode] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [username, setUsername] = useState('');
@@ -22,7 +24,9 @@ function LoginPage() {
             });
             const data = await response.json();
             if (response.ok) {
+                localStorage.setItem('username', username);
                 alert(data.message || 'Login successful!');
+                navigate('/homepage');
             } else {
                 alert(data.message || 'Login failed!');
             }
