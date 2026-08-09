@@ -1,8 +1,7 @@
-from django.shortcuts import render
-from django.views import View
+import json
+from django.contrib.auth import authenticate, login as auth_login
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-import json
 
 @csrf_exempt
 def login_view(request):
@@ -20,21 +19,35 @@ def login_view(request):
             username = data.get('username', '')
             password = data.get('password', '')
 
-            # TODO: Authenticate user against database/auth model
-            res = JsonResponse({
-                'message': 'Login successfully'
+            user = authenticate(request, username=username, password=password)
+            if user is None:
+                response = JsonResponse({
+                    'message': 'Invalid username or password'
+                }, status=401)
+                response["Access-Control-Allow-Origin"] = "*"
+                return response
+
+            auth_login(request, user)
+            response = JsonResponse({
+                'message': 'Login successful',
+                'user': {
+                    'username': user.username,
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                    'email': user.email,
+                }
             }, status=200)
-            res["Access-Control-Allow-Origin"] = "*"
-            return res
+            response["Access-Control-Allow-Origin"] = "*"
+            return response
         except json.JSONDecodeError:
-            res = JsonResponse({
+            response = JsonResponse({
                 'message': 'Invalid JSON body'
             }, status=400)
-            res["Access-Control-Allow-Origin"] = "*"
-            return res
+            response["Access-Control-Allow-Origin"] = "*"
+            return response
     
-    res = JsonResponse({
+    response = JsonResponse({
         'message': 'login failed - POST method required'
     }, status=400)
-    res["Access-Control-Allow-Origin"] = "*"
-    return res
+    response["Access-Control-Allow-Origin"] = "*"
+    return response

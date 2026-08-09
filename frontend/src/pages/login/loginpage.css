@@ -1,0 +1,331 @@
+/* Reset & Base Styles */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #0b0c0e;
+    color: #d1d5db;
+    overflow-x: hidden;
+}
+
+*, *:before, *:after {
+    box-sizing: border-box;
+}
+
+/* Background with authentic horizontal micro-ridge dark brushed metal texture and radial spotlight shading */
+.login-container {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 24px;
+    transition: background-color 0.3s ease;
+
+    /* Multi-layered texture matching exact dark micro-ridge brushed steel reference */
+    background-color: #111215;
+    background-image: 
+        /* 1. Center radial light spotlight & dark vignette shading */
+        radial-gradient(ellipse at 50% 45%, rgba(65, 70, 78, 0.45) 0%, rgba(20, 22, 25, 0.85) 60%, rgba(6, 7, 8, 0.98) 100%),
+        /* 2. Micro hairline horizontal ridge overlay */
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.035) 0px,
+            rgba(255, 255, 255, 0.035) 1px,
+            rgba(0, 0, 0, 0.55) 1px,
+            rgba(0, 0, 0, 0.55) 2px
+        ),
+        /* 3. Generated micro-ridge brushed metal texture */
+        url('../../assets/images/brushed_metal_bg.png');
+    background-repeat: no-repeat, repeat, repeat;
+    background-size: 100% 100%, auto, cover;
+    background-position: center, center, center;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(166, 136, 70, 0.4);
+    background: rgba(30, 32, 36, 0.75);
+    color: #bfa05d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: all 0.25s ease;
+    z-index: 10;
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(191, 160, 93, 0.15);
+    border-color: #bfa05d;
+    transform: scale(1.06);
+}
+
+/* Card Outer Body */
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: #1f2124;
+    border-radius: 12px;
+    padding: 8px; /* Inset spacing around the inner gold frame */
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+    box-shadow: 
+        0 30px 60px -10px rgba(0, 0, 0, 0.95),
+        0 15px 25px -5px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Inset Gold Line Frame */
+.login-card-inner {
+    width: 100%;
+    border: 1px solid #7d683a;
+    border-radius: 8px;
+    padding: 34px 30px 26px 30px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: border-color 0.3s ease;
+}
+
+/* Logo Container */
+.logo-container {
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.login-logo {
+    max-width: 240px;
+    max-height: 120px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    transition: opacity 0.25s ease;
+}
+
+/* Form Styles */
+.login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+}
+
+.form-group label {
+    font-size: 13px;
+    color: #8c8e94;
+    font-weight: 400;
+    letter-spacing: 0.1px;
+    transition: color 0.3s ease;
+}
+
+.form-group input {
+    width: 100%;
+    height: 40px;
+    background-color: #17181b;
+    border: 1px solid #33363c;
+    border-radius: 6px;
+    padding: 0 14px;
+    color: #ffffff;
+    font-size: 14px;
+    outline: none;
+    caret-color: #8c733f;
+    transition: all 0.25s ease;
+}
+
+.form-group input:focus {
+    border-color: #8c733f;
+    box-shadow: 0 0 6px rgba(140, 115, 63, 0.45);
+    background-color: #18191c;
+}
+
+/* Password Field Wrapper */
+.password-input-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrapper input {
+    padding-right: 42px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #60636a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: #8c733f;
+}
+
+/* Sign In Button */
+.sign-in-btn {
+    width: 100%;
+    height: 42px;
+    margin-top: 6px;
+    background: linear-gradient(180deg, #bfa05d 0%, #8c6f34 100%);
+    border: 1px solid #80652d;
+    border-radius: 6px;
+    color: #1a1711;
+    font-weight: 600;
+    font-size: 14.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    transition: all 0.2s ease;
+}
+
+.sign-in-btn:hover {
+    background: linear-gradient(180deg, #caa966 0%, #9a7a3a 100%);
+    box-shadow: 0 6px 14px rgba(140, 115, 63, 0.3);
+    transform: translateY(-1px);
+}
+
+.sign-in-btn:active {
+    transform: translateY(0);
+}
+
+/* Forgot Password */
+.forgot-password-wrapper {
+    text-align: center;
+    margin-top: 4px;
+}
+
+.forgot-password-link {
+    color: #8c733f;
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.forgot-password-link:hover {
+    color: #caa966;
+    text-decoration: underline;
+}
+
+/* Footer Below Card */
+.login-footer {
+    position: absolute;
+    bottom: 20px;
+    color: #5d6066;
+    font-size: 12px;
+    text-align: center;
+    transition: color 0.3s ease;
+}
+
+.login-footer a {
+    color: #5d6066;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.login-footer a:hover {
+    color: #8c8f96;
+}
+
+/* LIGHT MODE */
+.login-container.light-mode {
+    background-color: #e5e8f0;
+    background-image: 
+        radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.95) 0%, rgba(230, 235, 242, 0.95) 60%, rgba(200, 208, 220, 0.98) 100%),
+        repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.02) 0px,
+            rgba(0, 0, 0, 0.02) 1px,
+            rgba(255, 255, 255, 0.6) 1px,
+            rgba(255, 255, 255, 0.6) 2px
+        );
+}
+
+.login-container.light-mode .theme-toggle-btn {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: #bfa05d;
+    color: #8c6f34;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.login-container.light-mode .theme-toggle-btn:hover {
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgba(191, 160, 93, 0.25);
+}
+
+.login-container.light-mode .login-card {
+    background: #ffffff;
+    box-shadow: 
+        0 25px 50px -10px rgba(0, 0, 0, 0.12),
+        0 10px 20px -5px rgba(0, 0, 0, 0.06);
+}
+
+.login-container.light-mode .login-card-inner {
+    border-color: #c49f52;
+}
+
+.login-container.light-mode .form-group label {
+    color: #4b5563;
+}
+
+.login-container.light-mode .form-group input {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.login-container.light-mode .form-group input:focus {
+    border-color: #bfa05d;
+    box-shadow: 0 0 6px rgba(191, 160, 93, 0.35);
+    background-color: #ffffff;
+}
+
+.login-container.light-mode .password-toggle {
+    color: #94a3b8;
+}
+
+.login-container.light-mode .password-toggle:hover {
+    color: #8c6f34;
+}
+
+.login-container.light-mode .login-footer {
+    color: #64748b;
+}
+
+.login-container.light-mode .login-footer a {
+    color: #64748b;
+}
+
+.login-container.light-mode .login-footer a:hover {
+    color: #334155;
+}
