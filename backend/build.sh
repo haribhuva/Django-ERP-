@@ -24,9 +24,6 @@ uv run python manage.py collectstatic --no-input
 echo "==> Running database migrations..."
 uv run python manage.py migrate --no-input
 
-echo "==> Seeding initial inventory schema..."
-uv run python manage.py seed_inventory_schema
-
 echo "==> Seeding default dropdown enums..."
 uv run python manage.py seed_enums
 
@@ -41,9 +38,5 @@ if [ "$1" = "--build-only" ]; then
 fi
 
 PORT="${PORT:-8000}"
-echo "==> Starting server via uvicorn on 0.0.0.0:${PORT} with --reload..."
-if command -v uvicorn &> /dev/null; then
-    exec uvicorn config.asgi:application --host 0.0.0.0 --port "$PORT" --reload
-else
-    exec uv run uvicorn config.asgi:application --host 0.0.0.0 --port "$PORT" --reload
-fi
+echo "==> Starting server via uvicorn on 0.0.0.0:${PORT}..."
+exec uv run uvicorn config.asgi:application --host 0.0.0.0 --port "$PORT" --reload
