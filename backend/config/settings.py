@@ -14,23 +14,36 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import dj_database_url
 import os
-from decouple import config
 from dotenv import load_dotenv
-
-# load_dotenv()
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-drv1oj5k&mghaow0s9xtus^uhu)a%3t5u2um!j!#&q1ll!v=fs'
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-drv1oj5k&mghaow0s9xtus^uhu)a%3t5u2um!j!#&q1ll!v=fs')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 
-ALLOWED_HOSTS = ['*']
+allowed_hosts_env = os.getenv('ALLOWED_HOSTS')
+if allowed_hosts_env:
+    ALLOWED_HOSTS = [h.strip() for h in allowed_hosts_env.split(',') if h.strip()]
+else:
+    ALLOWED_HOSTS = ['*']
+
+csrf_origins_env = os.getenv('CSRF_TRUSTED_ORIGINS')
+if csrf_origins_env:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in csrf_origins_env.split(',') if o.strip()]
+else:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://*.onrender.com',
+        'https://*.vercel.app',
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+    ]
+
 
 
 # Application definition
@@ -92,10 +105,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=os.getenv('DATABASE_URL', 'postgresql://postgres:hari312004@localhost:5432/qwind'),
+        conn_max_age=600,
+    )
 }
 
 
@@ -136,4 +149,16 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+MEDIA_URL = "/upload/"
+MEDIA_ROOT = BASE_DIR / "upload"
+
+# Automatically create media upload paths on server startup if missing
+try:
+    os.makedirs(MEDIA_ROOT, exist_ok=True)
+    for _sub in ["products", "inventory", "orders", "sales", "procurement", "general"]:
+        os.makedirs(MEDIA_ROOT / _sub, exist_ok=True)
+except Exception:
+    pass
+
 CORS_ALLOW_ALL_ORIGINS = True
+APPEND_SLASH = False

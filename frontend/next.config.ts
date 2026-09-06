@@ -1,52 +1,40 @@
 import type { NextConfig } from "next";
 
+const rawBackendUrl =
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://127.0.0.1:8000";
+const backendUrl = rawBackendUrl.replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
+  skipTrailingSlashRedirect: true,
   allowedDevOrigins: ['10.57.24.105', 'localhost:3000', '127.0.0.1:3000'],
   async rewrites() {
-    return [
-      {
-        source: "/login/",
-        destination: "http://127.0.0.1:8000/login/",
-      },
-      {
-        source: "/dashboard/:path*",
-        destination: "http://127.0.0.1:8000/dashboard/:path*",
-      },
-      {
-        source: "/inventory/:path*",
-        destination: "http://127.0.0.1:8000/inventory/:path*",
-      },
-      {
-        source: "/orders/:path*",
-        destination: "http://127.0.0.1:8000/orders/:path*",
-      },
-      {
-        source: "/sales/:path*",
-        destination: "http://127.0.0.1:8000/sales/:path*",
-      },
-      {
-        source: "/finance/:path*",
-        destination: "http://127.0.0.1:8000/finance/:path*",
-      },
-      {
-        source: "/hr/:path*",
-        destination: "http://127.0.0.1:8000/hr/:path*",
-      },
-      {
-        source: "/procurment/:path*",
-        destination: "http://127.0.0.1:8000/procurment/:path*",
-      },
-      {
-        source: "/report/:path*",
-        destination: "http://127.0.0.1:8000/report/:path*",
-      },
-      {
-        source: "/common/:path*",
-        destination: "http://127.0.0.1:8000/common/:path*",
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${backendUrl}/api/:path*`,
+        },
+        {
+          source: "/upload/:path*",
+          destination: `${backendUrl}/upload/:path*`,
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/common/:path*",
+          destination: `${backendUrl}/common/:path*`,
+        },
+        {
+          source: "/health/",
+          destination: `${backendUrl}/health/`,
+        },
+      ],
+    };
   },
 };
 
 export default nextConfig;
+
 

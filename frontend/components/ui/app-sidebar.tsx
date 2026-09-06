@@ -16,6 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -35,6 +36,7 @@ import {
   LogOut,
   ChevronsUpDown,
   Sparkles,
+  Package,
 } from "lucide-react";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -58,33 +60,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const navItems = [
     { title: "Dashboard", url: "/homepage", icon: LayoutDashboard },
+    { title: "Products", url: "/products", icon: Package },
     { title: "Inventory", url: "/inventory", icon: Boxes },
     { title: "Orders", url: "/orders", icon: ShoppingCart },
     { title: "Procurement", url: "/procurement", icon: Truck },
     { title: "Sales", url: "/sales", icon: TrendingUp },
   ];
 
+
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader className="border-b border-sidebar-border/60 p-3">
-        <Link href="/homepage" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary/10 text-sidebar-primary">
-            <Image
-              src="/logo_black.svg"
-              alt="Logo"
-              width={100}
-              height={30}
-              className="h-5 w-auto object-contain dark:invert"
-            />
-          </div>
-          <div className="flex flex-col gap-0.5 overflow-hidden group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-xs font-semibold tracking-tight text-sidebar-foreground">
-              Enterprise ERP
-            </span>
-            <span className="truncate text-[10px] text-muted-foreground">
-              Operations Suite
-            </span>
-          </div>
+      <SidebarHeader className="border-b border-sidebar-border/60 px-4 py-3 flex flex-row items-center justify-between group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:justify-center">
+        <Link href="/homepage" className="flex items-center justify-start">
+          <Image
+            src="/logo_black.svg"
+            alt="Logo"
+            width={160}
+            height={50}
+            className="h-8 sm:h-9 w-auto max-w-full object-contain dark:invert transition-all group-data-[collapsible=icon]:hidden"
+            priority
+          />
         </Link>
       </SidebarHeader>
 
@@ -124,7 +119,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <div className="rounded-xl border border-sidebar-border/60 bg-sidebar-accent/30 p-3 text-xs space-y-1.5">
             <div className="flex items-center gap-1.5 font-medium text-sidebar-foreground">
               <Sparkles className="size-3.5 text-primary" />
-              <span>Django Live Sync</span>
+              {/* <span>Django Live Sync</span> */}
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               Real-time API integration with Django ORM backend.

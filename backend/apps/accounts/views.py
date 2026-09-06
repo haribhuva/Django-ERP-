@@ -1,5 +1,5 @@
 import json
-from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth import authenticate, login as auth_login, get_user_model
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
@@ -16,17 +16,34 @@ def login_view(request):
     if request.method == "POST":
         try:
             data = json.loads(request.body)
-            username = data.get('username', '')
-            password = data.get('password', '')
+            email_input = str(data.get('email') or data.get('username') or '').strip()
+            password = str(data.get('password', ''))
 
-            user = authenticate(request, username=username, password=password)
+            if not email_input or not password:
+                response = JsonResponse({
+                    'message': 'Please provide both email address and password.'
+                }, status=400)
+                response["Access-Control-Allow-Origin"] = "*"
+                return response
+
+            # Authenticate ONLY via Email
+            User = get_user_model()
+            user = None
+            try:
+                user_obj = User.objects.filter(email__iexact=email_input).first()
+                if user_obj:
+                    user = authenticate(request, username=user_obj.username, password=password)
+            except Exception:
+                user = None
+
             if user is None:
                 response = JsonResponse({
-                    'message': 'Invalid username or password'
+                    'message': 'Invalid email address or password. Access denied.'
                 }, status=401)
                 response["Access-Control-Allow-Origin"] = "*"
                 return response
 
+            # Log user in
             auth_login(request, user)
             response = JsonResponse({
                 'message': 'Login successful',
@@ -39,15 +56,16 @@ def login_view(request):
             }, status=200)
             response["Access-Control-Allow-Origin"] = "*"
             return response
+
         except json.JSONDecodeError:
             response = JsonResponse({
-                'message': 'Invalid JSON body'
+                'message': 'Invalid JSON request payload'
             }, status=400)
             response["Access-Control-Allow-Origin"] = "*"
             return response
-    
+
     response = JsonResponse({
-        'message': 'login failed - POST method required'
-    }, status=400)
+        'message': 'Method not allowed. POST required.'
+    }, status=405)
     response["Access-Control-Allow-Origin"] = "*"
     return response

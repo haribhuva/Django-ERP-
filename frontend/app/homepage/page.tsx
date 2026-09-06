@@ -67,58 +67,15 @@ interface OrderItem {
 
 export default function Homepage() {
   const [stats, setStats] = useState<DashboardStats>({
-    inventoryCount: 24,
-    totalValuation: 148900.5,
-    lowStockCount: 3,
-    outOfStockCount: 1,
-    orderCount: 48,
+    inventoryCount: 0,
+    totalValuation: 0,
+    lowStockCount: 0,
+    outOfStockCount: 0,
+    orderCount: 0,
   });
 
-  const [featuredInventory, setFeaturedInventory] = useState<InventoryItem[]>([
-    { id: 1, name: "Industrial Steel Valve 2.5in", sku: "VALV-ST-002", stock: 12, status: "Low Stock" },
-    { id: 2, name: "Hydraulic Pump 500PSI", sku: "PUMP-HYD-500", stock: 45, status: "In Stock" },
-    { id: 3, name: "High Pressure Flange Kit", sku: "FLG-HP-88", stock: 0, status: "Out of Stock" },
-    { id: 4, name: "Precision Digital Multimeter", sku: "MTR-DIG-99", stock: 28, status: "In Stock" },
-  ]);
-
-  const [recentOrders, setRecentOrders] = useState<OrderItem[]>([
-    {
-      id: 101,
-      orderNumber: "ORD-2026-0891",
-      customerName: "AeroTech Dynamics Ltd",
-      status: "Confirmed",
-      totalAmount: 14250.0,
-      itemCount: 8,
-      orderDate: new Date().toISOString(),
-    },
-    {
-      id: 102,
-      orderNumber: "ORD-2026-0890",
-      customerName: "Global Matrix Logistics",
-      status: "Shipped",
-      totalAmount: 8930.5,
-      itemCount: 14,
-      orderDate: new Date(Date.now() - 86400000).toISOString(),
-    },
-    {
-      id: 103,
-      orderNumber: "ORD-2026-0889",
-      customerName: "Nexis Heavy Machinery",
-      status: "Delivered",
-      totalAmount: 22400.0,
-      itemCount: 3,
-      orderDate: new Date(Date.now() - 172800000).toISOString(),
-    },
-    {
-      id: 104,
-      orderNumber: "ORD-2026-0888",
-      customerName: "Vanguard Infra Systems",
-      status: "Pending",
-      totalAmount: 5120.0,
-      itemCount: 5,
-      orderDate: new Date(Date.now() - 259200000).toISOString(),
-    },
-  ]);
+  const [featuredInventory, setFeaturedInventory] = useState<InventoryItem[]>([]);
+  const [recentOrders, setRecentOrders] = useState<OrderItem[]>([]);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
@@ -127,7 +84,7 @@ export default function Homepage() {
     try {
       setIsLoading(true);
       setErrorMsg("");
-      const res = await fetch("/dashboard/", {
+      const res = await fetch("/api/dashboard/", {
         method: "GET",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
       });
@@ -137,17 +94,11 @@ export default function Homepage() {
         if (data.stats) {
           setStats(data.stats);
         }
-        if (data.featuredInventory && data.featuredInventory.length > 0) {
-          setFeaturedInventory(data.featuredInventory);
-        }
-        if (data.recentOrders && data.recentOrders.length > 0) {
-          setRecentOrders(data.recentOrders);
-        }
-      } else if (!res.ok) {
-        console.warn("Dashboard backend returned status", res.status, "- maintaining local state");
+        setFeaturedInventory(data.featuredInventory || data.recentProducts || []);
+        setRecentOrders(data.recentOrders || []);
       }
     } catch (err) {
-      console.warn("Unable to fetch backend dashboard data, loaded fallback state:", err);
+      console.warn("Unable to fetch backend dashboard data:", err);
     } finally {
       setIsLoading(false);
     }
@@ -238,7 +189,7 @@ export default function Homepage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold tracking-tight">
-                ${Number(stats.totalValuation || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ${Number(stats.totalValuation || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
               <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                 <TrendingUp className="size-3 text-emerald-600" />
@@ -393,26 +344,43 @@ export default function Homepage() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {recentOrders.map((order) => (
-                          <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">
-                            <TableCell className="font-medium text-primary">
-                              {order.orderNumber}
-                            </TableCell>
-                            <TableCell className="font-medium">{order.customerName}</TableCell>
-                            <TableCell>{order.itemCount} units</TableCell>
-                            <TableCell className="font-semibold">
-                              ${Number(order.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                            </TableCell>
-                            <TableCell>{getOrderStatusBadge(order.status)}</TableCell>
-                            <TableCell className="text-right">
-                              <Link href="/orders">
-                                <Button variant="ghost" size="xs">
-                                  View
-                                </Button>
-                              </Link>
+                        {isLoading ? (
+                          <TableRow>
+                            <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
+                              <div className="flex items-center justify-center gap-2">
+                                <Spinner className="size-4 animate-spin text-primary" />
+                                <span>Loading recent orders...</span>
+                              </div>
                             </TableCell>
                           </TableRow>
-                        ))}
+                        ) : recentOrders.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                              No customer orders recorded yet.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          recentOrders.map((order) => (
+                            <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">
+                              <TableCell className="font-medium text-primary">
+                                {order.orderNumber}
+                              </TableCell>
+                              <TableCell className="font-medium">{order.customerName}</TableCell>
+                              <TableCell>{order.itemCount} units</TableCell>
+                              <TableCell className="font-semibold">
+                                ${Number(order.totalAmount).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                              </TableCell>
+                              <TableCell>{getOrderStatusBadge(order.status)}</TableCell>
+                              <TableCell className="text-right">
+                                <Link href="/orders">
+                                  <Button variant="ghost" size="xs">
+                                    View
+                                  </Button>
+                                </Link>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
                       </TableBody>
                     </Table>
                   </div>
@@ -431,21 +399,38 @@ export default function Homepage() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {featuredInventory.map((item) => (
-                          <TableRow key={item.id} className="hover:bg-muted/40 transition-colors">
-                            <TableCell className="font-mono text-xs font-semibold">{item.sku}</TableCell>
-                            <TableCell className="font-medium">{item.name}</TableCell>
-                            <TableCell className="font-semibold">{item.stock} units</TableCell>
-                            <TableCell>{getStockStatusBadge(item.status)}</TableCell>
-                            <TableCell className="text-right">
-                              <Link href="/inventory">
-                                <Button variant="ghost" size="xs">
-                                  Restock
-                                </Button>
-                              </Link>
+                        {isLoading ? (
+                          <TableRow>
+                            <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
+                              <div className="flex items-center justify-center gap-2">
+                                <Spinner className="size-4 animate-spin text-primary" />
+                                <span>Loading inventory items...</span>
+                              </div>
                             </TableCell>
                           </TableRow>
-                        ))}
+                        ) : featuredInventory.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                              No inventory products registered yet.
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          featuredInventory.map((item) => (
+                            <TableRow key={item.id} className="hover:bg-muted/40 transition-colors">
+                              <TableCell className="font-mono text-xs font-semibold">{item.sku}</TableCell>
+                              <TableCell className="font-medium">{item.name}</TableCell>
+                              <TableCell className="font-semibold">{item.stock} units</TableCell>
+                              <TableCell>{getStockStatusBadge(item.status)}</TableCell>
+                              <TableCell className="text-right">
+                                <Link href="/inventory">
+                                  <Button variant="ghost" size="xs">
+                                    Restock
+                                  </Button>
+                                </Link>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
                       </TableBody>
                     </Table>
                   </div>
