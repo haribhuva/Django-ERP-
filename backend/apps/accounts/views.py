@@ -26,13 +26,18 @@ def login_view(request):
                 response["Access-Control-Allow-Origin"] = "*"
                 return response
 
-            # Authenticate ONLY via Email
+            # Authenticate via Email or Username
             User = get_user_model()
             user = None
             try:
+                # 1. Try matching by email
                 user_obj = User.objects.filter(email__iexact=email_input).first()
                 if user_obj:
                     user = authenticate(request, username=user_obj.username, password=password)
+
+                # 2. Try matching by username directly
+                if user is None:
+                    user = authenticate(request, username=email_input, password=password)
             except Exception:
                 user = None
 

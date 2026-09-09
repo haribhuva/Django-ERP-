@@ -37,9 +37,13 @@ export default function LoginPage() {
 
     try {
       // Direct call to Django Backend API or relative rewrite endpoint
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL
+        ? `${process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")}/api/login/`
+        : "/api/login/";
+
       let response: Response;
       try {
-        response = await fetch("http://127.0.0.1:8000/login/", {
+        response = await fetch(apiUrl, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -48,8 +52,8 @@ export default function LoginPage() {
           body: JSON.stringify({ email, password }),
         });
       } catch (directErr) {
-        // Fallback to relative endpoint if direct backend URL is blocked
-        response = await fetch("/login/", {
+        // Fallback to relative rewrite endpoint /api/login/ if direct backend URL is blocked
+        response = await fetch("/api/login/", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -136,23 +140,18 @@ export default function LoginPage() {
                 htmlFor="email"
                 className="mb-1.5 block text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200"
               >
-                Email Address
+                Email Address or Username
               </Label>
-
               <div className="relative">
-                <Mail
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-                  size={18}
-                />
-
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-gray-400" />
                 <Input
                   id="email"
-                  type="email"
+                  type="text"
+                  placeholder="Enter email or username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="h-10 sm:h-11 pl-10 rounded-xl text-xs sm:text-sm border-gray-300 dark:border-zinc-700 focus-visible:ring-gray-100"
                   required
+                  className="h-10 sm:h-11 pl-10 rounded-xl text-xs sm:text-sm border-gray-300 dark:border-zinc-700 focus-visible:ring-gray-100"
                 />
               </div>
             </div>
