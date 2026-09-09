@@ -2,6 +2,18 @@
 # Exit immediately if a command exits with a non-zero status
 set -o errexit
 
+# Unset outer Render VIRTUAL_ENV to avoid uv path conflicts
+unset VIRTUAL_ENV
+
+# Load .env file if present
+if [ -f ".env" ]; then
+    echo "==> Sourcing environment variables from .env..."
+    set -a
+    # shellcheck disable=SC1091
+    source .env
+    set +a
+fi
+
 echo "==> Ensuring uv is installed..."
 if ! command -v uv &> /dev/null; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -11,8 +23,10 @@ fi
 echo "==> Syncing dependencies with uv..."
 uv sync --frozen || uv sync
 
-# Activate virtual environment binaries if available
-if [ -d ".venv/bin" ]; then
+# Activate virtual environment
+if [ -f ".venv/bin/activate" ]; then
+    source .venv/bin/activate
+elif [ -d ".venv/bin" ]; then
     export PATH="$(pwd)/.venv/bin:$PATH"
 elif [ -d ".venv/Scripts" ]; then
     export PATH="$(pwd)/.venv/Scripts:$PATH"
@@ -39,4 +53,4 @@ fi
 
 PORT="${PORT:-8000}"
 echo "==> Starting server via uvicorn on 0.0.0.0:${PORT}..."
-exec uv run uvicorn config.asgi:application --host 0.0.0.0 --port "$PORT" --reload
+exec uv run uvicorn config.asgi:application --host 0.0.0.0 --port "$PORT"
